@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Guía</title>
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/guide.css">
+<style>body{margin:0;padding:12px;font:16px/1.5 sans-serif;background:var(--paper,#fbf7ee)}#wrap{max-width:860px;margin:0 auto}</style>
+</head>
+<body>
+<div id="wrap">
+  <label>Nombres <select id="nt"><option value="en">A B C</option><option value="es">Do Re Mi</option></select></label>
+  <div id="guide"></div>
+</div>
+<script src="../js/icons.js"></script>
+<script src="../js/chords.js"></script>
+<script src="../js/guide.js"></script>
+<script>
+const EN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],ES=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+let actx; window.played=[];
+function play(midis,o={}){
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume();
+  played.push(midis.slice());
+  const dur=o.dur||1;
+  midis.forEach((m,i)=>{const t=actx.currentTime+(o.strum?i*.03:0),os=actx.createOscillator(),g=actx.createGain();
+    os.type='triangle';os.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);os.connect(g).connect(actx.destination);os.start(t);os.stop(t+dur);});
+}
+const nt=document.getElementById('nt');
+window.guide=OidoGuide.mount(document.getElementById('guide'),{names:pc=>(nt.value==='es'?ES:EN)[pc],play});
+nt.onchange=()=>guide.refresh();
+</script>
+</body>
+</html>
